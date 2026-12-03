@@ -45,11 +45,13 @@ public struct HomeClientView: View {
     public var body: some View {
         BaseViewGeneral(viewModel: viewModel){
             ZStack {
+                let isLargeScreen = UIScreen.main.bounds.width >= 414
                 UITayNavigationBotton(selectedTab: $cartManager.selectedTab,
                                    tabs: tabs,
                                    tayView:views,
                                    uiBadge: $badgeInfo,
                                    uiTypeBadge: cartManager.cart.count > 0)
+                .scaleEffect(isLargeScreen ? 1.15 : 1.0, anchor: .bottom)
                 .onChange(of: cartManager.cart.count) { oldValue, newValue in
                     badgeInfo = (2, newValue)
                 }
