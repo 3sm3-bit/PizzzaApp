@@ -24,10 +24,13 @@ IOS_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
 ROOT_DIR="$(cd "$IOS_DIR/.." && pwd)"
 DEST_DIR="$IOS_DIR/Packages/Core/SharedKMP"
 
-if [ "YES" = "$OVERRIDE_KOTLIN_BUILD_IDE_SUPPORTED" ]; then
-  echo "Skipping Gradle build (OVERRIDE_KOTLIN_BUILD_IDE_SUPPORTED=YES)"
-  exit 0
-fi
+# Nota: NO se respeta OVERRIDE_KOTLIN_BUILD_IDE_SUPPORTED aquí. Esa variable la
+# inyecta Android Studio / el plugin KMP (y Xcode la hereda si se abre desde ahí)
+# y hacía que este script terminara sin compilar, dejando en Packages un
+# Shared.xcframework viejo (con IS_DEBUG=false => URL de producción) tanto en
+# Debug como en Release. Este XCFramework no lo genera el IDE, así que siempre
+# hay que compilarlo.
+echo "Configuración Xcode: ${CONFIGURATION:-<no definida>} → variante Gradle: $VARIANT"
 
 echo "▶︎ Compilando Shared.xcframework ($VARIANT)…"
 cd "$ROOT_DIR"
