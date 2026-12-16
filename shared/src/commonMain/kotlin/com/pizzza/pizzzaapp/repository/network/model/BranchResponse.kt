@@ -42,16 +42,3 @@ fun List<BranchResponse>.toModelList() = map {
         opensAt = it.opensAt ?: ""
     )
 }
-
-fun BranchModel.toResponse() = BranchResponse(
-    nameBranch = nameBranch,
-    identifier = identifier,
-    description = description,
-    address = address,
-    phone = phone,
-    latitude = latitude,
-    longitude = longitude,
-    uid = uid,
-    closesAt = closesAt,
-    opensAt = opensAt
-)

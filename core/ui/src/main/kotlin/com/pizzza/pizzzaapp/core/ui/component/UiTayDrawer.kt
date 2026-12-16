@@ -34,10 +34,8 @@ import com.valu.uitaycompose.model.UiTayNavBarItem
 import com.valu.uitaycompose.utils.tay_grey_50
 import com.valu.uitaycompose.utils.tay_grey_600
 import com.valu.uitaycompose.utils.tay_red_100
-import com.valu.uitaycompose.utils.tay_red_50
 import com.valu.uitaycompose.utils.tay_red_600
 import com.valu.uitaycompose.utils.textS16
-import com.valu.uitaycompose.utils.textSe18
 
 @Composable
 fun UiDrawer(

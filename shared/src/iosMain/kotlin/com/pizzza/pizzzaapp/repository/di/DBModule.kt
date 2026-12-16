@@ -22,6 +22,7 @@ actual val dbModule = module {
             factory = { AppDataBaseConstructor.initialize() }
         )
             .fallbackToDestructiveMigration(true)
+            .fallbackToDestructiveMigrationOnDowngrade(true)
             .setDriver(BundledSQLiteDriver())
             .build()
     }

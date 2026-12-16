@@ -40,8 +40,10 @@ struct SplashView: View {
                 viewModel.loadValidate()
             }
            }.onChange(of: viewModel.successLogin) { oldValue, newValue in
+               // Sin sesión también se entra al menú (modo invitado).
                if let isSuccess = newValue {
-                   managerAPP.currentScreen = isSuccess ? .home : .auth
+                   managerAPP.isLoggedIn = isSuccess
+                   managerAPP.currentScreen = .home
                }
            }
     }

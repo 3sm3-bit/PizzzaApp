@@ -57,21 +57,3 @@ fun List<ProductResponse>.toModelList() = map {
         idProductPoster = it.idProductPoster ?: ""
     )
 }
-
-fun ProductModel.toResponse() = ProductResponse(
-    nameProduct = nameProduct,
-    type = type,
-    price = price,
-    tamanio = tamanio,
-    description = description,
-    priceChosse = priceChosse,
-    currency = currency,
-    currencySymbol = currencySymbol,
-    state = state,
-    urlImg = urlImg,
-    uid = uid,
-    coverageLimitKm = coverageLimitKm,
-    deliveryPricePerKm = deliveryPricePerKm,
-    minimumDeliveryPrice = minimumDeliveryPrice,
-    idProductPoster = idProductPoster
-)

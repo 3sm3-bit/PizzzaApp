@@ -40,9 +40,6 @@ class DataUseCase(private val iDataNetwork: IDataNetwork, private val iDataDBNet
     }
 
     @Throws(Exception::class)
-    suspend fun getProductsLocal() = iDataDBNetwork.getProducts()
-
-    @Throws(Exception::class)
     suspend fun loadHomeDataFromLocal(): HomeDataModel {
         var products = iDataDBNetwork.getProducts()
         if (products.isEmpty()) {

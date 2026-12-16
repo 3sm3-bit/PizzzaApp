@@ -113,10 +113,13 @@ configure<com.android.build.api.dsl.ApplicationExtension> {
 
     signingConfigs {
         create("release") {
-            storeFile = file("../pizzza-app-key.jks")
-            storePassword = "pizzza123"
-            keyAlias = "pizzza-alias"
-            keyPassword = "pizzza123"
+            // Valores en local.properties (no versionado) o variables de entorno para CI.
+            fun signingValue(key: String): String? =
+                localProperties.getProperty(key) ?: System.getenv(key)
+            storeFile = file(signingValue("RELEASE_STORE_FILE") ?: "../pizzza-app-key.jks")
+            storePassword = signingValue("RELEASE_STORE_PASSWORD")
+            keyAlias = signingValue("RELEASE_KEY_ALIAS") ?: "pizzza-alias"
+            keyPassword = signingValue("RELEASE_KEY_PASSWORD")
         }
     }
 

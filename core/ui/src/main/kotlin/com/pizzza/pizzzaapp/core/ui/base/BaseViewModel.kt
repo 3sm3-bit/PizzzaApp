@@ -66,8 +66,4 @@ open class BaseViewModel : ViewModel() {
     protected suspend fun <T> io(block: suspend () -> T): T = withContext(Dispatchers.IO) {
         block()
     }
-
-    protected suspend fun <T> default(block: suspend () -> T): T = withContext(Dispatchers.Default) {
-        block()
-    }
 }

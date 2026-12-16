@@ -41,28 +41,4 @@ struct InfoStrings {
     <b>3. Crear usuario con otros datos</b><br>
     • En caso de que no desees realizar todo este proceso en sucursal, la otra opción es crear otro usuario utilizando <b>datos diferentes</b>, ya que por políticas internas no se permite tener más de un registro con datos repetidos.
     """
-
-    static let guideTermsAndConditions = """
-    <b>TÉRMINOS Y CONDICIONES DE USO Y SERVICIO</b><br><br>
-    <b>1. Objeto y Alcance</b><br>
-    Bienvenido a <b>Pizzzeria</b>. Los presentes Términos y Condiciones regulan el uso de nuestra aplicación móvil y servicios de comercio electrónico para la venta y entrega de alimentos preparados (pizzas, bebidas y acompañamientos). Al utilizar la app, aceptas estas disposiciones.<br><br>
-    <b>2. Procesamiento de Pagos y Pasarelas (Stripe)</b><br>
-    • Las transacciones de pago dentro de nuestra plataforma se procesan a través de la pasarela de pagos segura <b>Stripe</b> (y/o plataformas externas autorizadas). Es dicha empresa quien procesa y efectúa los cobros de manera independiente, liberando de toda responsabilidad directa sobre la plataforma de cobro a Pizzzeria.<br>
-    • La información financiera y sensible se procesa de forma cifrada en servidores seguros de la pasarela de pago. Pizzzeria almacena únicamente datos de transacciones para efectos de control interno, facturación y contabilidad.<br><br>
-    <b>3. Información Nutricional e Ingredientes de los Alimentos</b><br>
-    • Tratándose de productos alimenticios artesanales, los alimentos comercializados son consistentes con la publicidad y fotografías ofrecidas en la aplicación.<br>
-    • Se incluye el detalle de especificaciones (dimensiones, porciones), ingredientes principales y advertencias sobre alérgenos (como gluten, lácteos y otros componentes de sodio o grasas).<br><br>
-    <b>4. Condiciones de Pago, Cancelaciones y No Reembolso</b><br>
-    • Proceso de Pedido y Pagos: Los pagos procesados a través de la pasarela segura corresponden a órdenes de alimentos preparados bajo demanda.<br>
-    • Política de Cancelación: El usuario tiene la facultad de solicitar la cancelación de su pedido directamente en la plataforma; sin embargo, no aplican reembolsos ni devoluciones de dinero una vez que el pago ha sido procesado y la orden ha comenzado a ser preparada por el establecimiento.<br>
-    • Cualquier excepción o aclaración excepcional sobre incidencias graves con el producto queda sujeta a revisión directa y exclusiva del equipo de atención al cliente de la sucursal.<br><br>
-    <b>5. Garantías, Tiempos y Formas de Entrega</b><br>
-    • Los tiempos estimados de entrega mostrados en la aplicación son de carácter meramente informativo y referencial.<br>
-    • Sujeto a Disponibilidad y Demanda: Los tiempos de entrega no constituyen una garantía de tiempo fijo y están expresamente sujetos a cambios sin previo aviso debido a factores externos, condiciones climáticas, alta demanda o saturación en cocina y ruta de repartidores.<br>
-    • La empresa no asume penalizaciones ni responsabilidad por retrasos derivados de situaciones ajenas al control operativo normal del establecimiento.<br><br>
-    <b>6. Seguridad e Inviolabilidad de la Información</b><br>
-    • Nuestra plataforma cuenta con certificados digitales y protocolos de seguridad robustos para garantizar la protección e inviolabilidad de la información de los usuarios.<br><br>
-    <b>7. Contacto y Reclamaciones</b><br>
-    Para cualquier reclamación, consulta o aclaración relacionada con el servicio, puedes comunicarte a través de nuestros canales oficiales o soporte en línea de la app.
-    """
 }

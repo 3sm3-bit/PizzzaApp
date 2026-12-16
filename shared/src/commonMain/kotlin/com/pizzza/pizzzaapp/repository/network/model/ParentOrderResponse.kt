@@ -3,7 +3,6 @@ package com.pizzza.pizzzaapp.repository.network.model
 import com.pizzza.pizzzaapp.model.ParentOrderModel
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
-import kotlin.String
 
 @Serializable
 class ParentOrderResponse(

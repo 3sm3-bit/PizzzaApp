@@ -19,6 +19,7 @@ actual val dbModule = module {
             name = dbFile.absolutePath
         )
             .fallbackToDestructiveMigration(true)
+            .fallbackToDestructiveMigrationOnDowngrade(true)
             .setDriver(BundledSQLiteDriver())
             .build()
     }

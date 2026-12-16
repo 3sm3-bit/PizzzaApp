@@ -1,7 +1,6 @@
 package com.pizzza.pizzzaapp.feature.info
 
 import android.annotation.SuppressLint
-import android.graphics.Bitmap
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient

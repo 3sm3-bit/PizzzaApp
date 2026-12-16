@@ -3,7 +3,6 @@ package com.pizzza.pizzzaapp.usecases.network
 import com.pizzza.pizzzaapp.model.ParentOrderModel
 import com.pizzza.pizzzaapp.model.ProductModel
 import com.pizzza.pizzzaapp.model.BranchModel
-import com.pizzza.pizzzaapp.repository.db.entity.UserEntity
 import com.pizzza.pizzzaapp.repository.network.model.LoginRequest
 import com.pizzza.pizzzaapp.repository.network.model.LoginResponse
 import com.pizzza.pizzzaapp.repository.network.model.OrderResponse

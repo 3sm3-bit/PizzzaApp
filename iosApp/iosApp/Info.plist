@@ -12,8 +12,6 @@
 	<key>UIAppFonts</key>
 	<array>
 		<string>aller_bold.ttf</string>
-		<string>mouse_deco.ttf</string>
-		<string>skia_regular.ttf</string>
 	</array>
 </dict>
 </plist>

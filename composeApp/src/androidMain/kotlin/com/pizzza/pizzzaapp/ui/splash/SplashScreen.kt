@@ -32,7 +32,6 @@ import com.pizzza.pizzzaapp.core.ui.R
 import com.pizzza.pizzzaapp.feature.auth.AuthViewModel
 import com.pizzza.pizzzaapp.ui.AppViewModel
 import com.valu.uitaycompose.utils.tay_red_600
-import com.valu.uitaycompose.utils.textGabbiB35
 import com.valu.uitaycompose.utils.textSe16
 import kotlinx.coroutines.delay
 import org.koin.compose.viewmodel.koinViewModel

@@ -5,7 +5,6 @@ import com.pizzza.pizzzaapp.repository.network.model.LoginRequest
 import com.pizzza.pizzzaapp.core.ui.base.BaseViewModel
 import com.pizzza.pizzzaapp.core.ui.singleton.GlobalUiStateManager
 import com.pizzza.pizzzaapp.core.ui.singleton.AppDataOrder
-import com.pizzza.pizzzaapp.model.UserModel
 import com.pizzza.pizzzaapp.usecases.DataUseCase
 import com.pizzza.pizzzaapp.repository.network.exception.UiTayApiException
 import kotlinx.coroutines.flow.MutableStateFlow

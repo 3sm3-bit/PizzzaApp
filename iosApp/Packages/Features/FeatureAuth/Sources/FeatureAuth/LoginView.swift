@@ -52,6 +52,16 @@ public struct LoginView: View {
                         .onTapGesture {
                             destiny = .uiNext
                         }
+
+                    // Modo invitado: el menú se puede ver sin cuenta.
+                    Text("Ver el menú sin iniciar sesión")
+                        .font(PizzaFonts.bold14)
+                        .underline()
+                        .foregroundColor(Color.uiTayGrey600)
+                        .padding(.top, 16)
+                        .onTapGesture {
+                            managerAPP.currentScreen = .home
+                        }
                     Spacer()
                 }
                 .padding(.horizontal, 24)
@@ -70,7 +80,7 @@ public struct LoginView: View {
             .background(Color.white)
         }.onChange(of: viewModel.isLoginSuccessful) { oldValue, newValue in
             if newValue {
-                managerAPP.currentScreen = .home
+                managerAPP.didLogin()
             }
         }
         .uiTayNavigate(to: { RegisterView() }, when: $destiny.cmToBool(.uiNext))

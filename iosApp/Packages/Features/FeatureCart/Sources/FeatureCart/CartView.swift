@@ -10,6 +10,7 @@ public struct CartView: View {
     var onLogout: () -> Void
     var onOpenDrawer: () -> Void = {}
     @Environment(\.pizzaRouter) private var router
+    @EnvironmentObject private var managerAPP: PizzaManagerAPP
 
     public init(onLogout: @escaping () -> Void, onOpenDrawer: @escaping () -> Void = {}) {
         self.onLogout = onLogout
@@ -172,7 +173,11 @@ public struct CartView: View {
                 .padding(16)
                 .padding(.bottom, 40)
                 .onTapGesture {
-                    if isButtonEnabled {
+                    // Modo invitado: para pagar hace falta cuenta. El carrito se
+                    // conserva y, tras iniciar sesión, se vuelve a este tab.
+                    if !managerAPP.isLoggedIn {
+                        managerAPP.requestLogin()
+                    } else if isButtonEnabled {
                         cartManager.fetchServerDeliveryPrice {
                             destiny = .uiNext
                         }

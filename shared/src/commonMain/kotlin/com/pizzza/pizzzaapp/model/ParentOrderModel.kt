@@ -1,8 +1,5 @@
 package com.pizzza.pizzzaapp.model
 
-import com.pizzza.pizzzaapp.repository.network.model.ParentOrderResponse
-import kotlin.String
-
 data class ParentOrderModel(
     val uid: String,
     val nameClient: String,
@@ -24,28 +21,4 @@ data class ParentOrderModel(
     val userId: String,
     val driverId: String,
     val orders: List<OrderModel>
-) {
-    fun toParentOrderRequest() =
-        ParentOrderResponse(
-            uid = uid,
-            nameClient = nameClient,
-            description = description,
-            price = price,
-            phone = phone,
-            date = date,
-            state = state,
-            address = address,
-            reception = reception,
-            symbol = symbol,
-            branchId = branchId,
-            stage = stage,
-            latitude = latitude,
-            longitude = longitude,
-            currentLatitude = currentLatitude,
-            currentLongitude = currentLongitude,
-            statePay = statePay,
-            userId = userId,
-            driverId = driverId,
-            orders = emptyList()
-        )
-}
+)

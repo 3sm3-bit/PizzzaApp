@@ -27,15 +27,3 @@ fun existWhatsAppInDevice(context: Context): Boolean {
             || uiTayIsWhatsAppInstalled(context, PACKAGE_APP_WHATS_APP_BUSINESS)|| uiTayExistApplicationInDevice(context, PACKAGE_APP_WHATS_APP)
             || uiTayExistApplicationInDevice(context, PACKAGE_APP_WHATS_APP_BUSINESS)
 }
-
-fun Context.openPdfUrl(url: String) {
-    try {
-        val intent = Intent(Intent.ACTION_VIEW, url.toUri())
-        startActivity(intent)
-    } catch (_: Exception) {
-        this.uiTayShowToast(R.string.error_not_install)
-    }
-}
-
-
-

@@ -15,13 +15,4 @@ public struct ErrorGenericModel: Codable {
         self.title = title
         self.message = message
     }
-
-    public static func getErrorApi(code: String = "0", title: String = "Error geneal",
-                                   message: String = "Ocurrio un error intentalo mas tarde") -> GenericError {
-        return GenericError.runtimeError(ErrorGenericModel(code: code, title: title, message: message))
-    }
-}
-
-public enum GenericError: Error {
-    case runtimeError(ErrorGenericModel)
 }

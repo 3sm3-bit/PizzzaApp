@@ -7,8 +7,6 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		94C7DB3530A382E7000EA373 /* Swinject in Frameworks */ = {isa = PBXBuildFile; productRef = 94C7DB3430A382E7000EA373 /* Swinject */; };
-		C7DA010230A40001000EA412 /* TaySwitfUILibrary in Frameworks */ = {isa = PBXBuildFile; productRef = C7DA010230A40001000EA411 /* TaySwitfUILibrary */; };
 		D1A0B00230A50001000EA000 /* SharedKMP in Frameworks */ = {isa = PBXBuildFile; productRef = D1A0B00130A50001000EA000 /* SharedKMP */; };
 		D1A0B00230A50001000EA001 /* CoreDomain in Frameworks */ = {isa = PBXBuildFile; productRef = D1A0B00130A50001000EA001 /* CoreDomain */; };
 		D1A0B00230A50001000EA002 /* CoreNavigation in Frameworks */ = {isa = PBXBuildFile; productRef = D1A0B00130A50001000EA002 /* CoreNavigation */; };
@@ -24,6 +22,7 @@
 
 /* Begin PBXFileReference section */
 		2D6ABD917252E436B12AF9ED /* PizzzaApp.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = PizzzaApp.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		94568EED30C27AE7000ADF75 /* TaySwitfUILibrary */ = {isa = PBXFileReference; lastKnownFileType = folder; name = TaySwitfUILibrary; path = ../../../project/ios/TaySwitfUILibrary; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -57,8 +56,6 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				C7DA010230A40001000EA412 /* TaySwitfUILibrary in Frameworks */,
-				94C7DB3530A382E7000EA373 /* Swinject in Frameworks */,
 				D1A0B00230A50001000EA000 /* SharedKMP in Frameworks */,
 				D1A0B00230A50001000EA001 /* CoreDomain in Frameworks */,
 				D1A0B00230A50001000EA002 /* CoreNavigation in Frameworks */,
@@ -87,6 +84,7 @@
 		9417CA433033E7B70028AC3E /* Frameworks */ = {
 			isa = PBXGroup;
 			children = (
+				94568EED30C27AE7000ADF75 /* TaySwitfUILibrary */,
 			);
 			name = Frameworks;
 			sourceTree = "<group>";
@@ -121,8 +119,6 @@
 			);
 			name = iosApp;
 			packageProductDependencies = (
-				C7DA010230A40001000EA411 /* TaySwitfUILibrary */,
-				94C7DB3430A382E7000EA373 /* Swinject */,
 				D1A0B00130A50001000EA000 /* SharedKMP */,
 				D1A0B00130A50001000EA001 /* CoreDomain */,
 				D1A0B00130A50001000EA002 /* CoreNavigation */,
@@ -164,8 +160,6 @@
 			mainGroup = D7EFCE668611EAFA6AAEFFCF;
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
-				94917D5C3055B33F008BF3E5 /* XCRemoteSwiftPackageReference "Swinject" */,
-				C7DA010230A40001000EA410 /* XCLocalSwiftPackageReference "../../../project/ios/TaySwitfUILibrary" */,
 				D1A0B00030A50001000EA001 /* XCLocalSwiftPackageReference "Packages" */,
 			);
 			preferredProjectObjectVersion = 77;
@@ -420,38 +414,13 @@
 /* End XCConfigurationList section */
 
 /* Begin XCLocalSwiftPackageReference section */
-		C7DA010230A40001000EA410 /* XCLocalSwiftPackageReference "../../../project/ios/TaySwitfUILibrary" */ = {
-			isa = XCLocalSwiftPackageReference;
-			relativePath = ../../../project/ios/TaySwitfUILibrary;
-		};
 		D1A0B00030A50001000EA001 /* XCLocalSwiftPackageReference "Packages" */ = {
 			isa = XCLocalSwiftPackageReference;
 			relativePath = Packages;
 		};
 /* End XCLocalSwiftPackageReference section */
 
-/* Begin XCRemoteSwiftPackageReference section */
-		94917D5C3055B33F008BF3E5 /* XCRemoteSwiftPackageReference "Swinject" */ = {
-			isa = XCRemoteSwiftPackageReference;
-			repositoryURL = "https://github.com/Swinject/Swinject.git";
-			requirement = {
-				kind = upToNextMajorVersion;
-				minimumVersion = 2.10.0;
-			};
-		};
-/* End XCRemoteSwiftPackageReference section */
-
 /* Begin XCSwiftPackageProductDependency section */
-		94C7DB3430A382E7000EA373 /* Swinject */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = 94917D5C3055B33F008BF3E5 /* XCRemoteSwiftPackageReference "Swinject" */;
-			productName = Swinject;
-		};
-		C7DA010230A40001000EA411 /* TaySwitfUILibrary */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = C7DA010230A40001000EA410 /* XCLocalSwiftPackageReference "../../../project/ios/TaySwitfUILibrary" */;
-			productName = TaySwitfUILibrary;
-		};
 		D1A0B00130A50001000EA000 /* SharedKMP */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = D1A0B00030A50001000EA001 /* XCLocalSwiftPackageReference "Packages" */;

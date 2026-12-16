@@ -15,12 +15,10 @@ public struct BaseViewGeneral<ViewModel: BaseViewModel, Content: View>: View {
     @ObservedObject var viewModel: ViewModel
     private var content: Content
     @FocusState var isTextFielFicudedd: Bool
-    @State private var lastInteractionDate = Date()
     @State private var optimizeKeyBoard = false
     var onDetectedError: (UiTayActionErrorFlow) -> Void = { _ in }
 
     public init(viewModel: ViewModel? = nil,
-                expireSession: Bool = true,
                 optimizeKeyBoard: Bool = false,
                 onDetectedError: @escaping (UiTayActionErrorFlow) -> Void = { _ in },
                 @ViewBuilder content: () -> Content) {

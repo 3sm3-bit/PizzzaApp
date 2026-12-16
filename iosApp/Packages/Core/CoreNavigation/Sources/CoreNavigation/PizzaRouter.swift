@@ -53,18 +53,25 @@ public struct PizzaRouter {
 /// Datos que el Home le pasa al tab de pedidos.
 public struct OrdersTabInput {
     public let orders: [ParentOrderModel]
+    /// `false` en modo invitado: el tab muestra "Inicia sesión" en vez de pedidos.
+    public let isLoggedIn: Bool
     public let onRefresh: (_ forceLoading: Bool) -> Void
+    public let onLogin: () -> Void
     public let onLogout: () -> Void
     public let onOpenDrawer: () -> Void
 
     public init(
         orders: [ParentOrderModel],
+        isLoggedIn: Bool,
         onRefresh: @escaping (Bool) -> Void,
+        onLogin: @escaping () -> Void,
         onLogout: @escaping () -> Void,
         onOpenDrawer: @escaping () -> Void
     ) {
         self.orders = orders
+        self.isLoggedIn = isLoggedIn
         self.onRefresh = onRefresh
+        self.onLogin = onLogin
         self.onLogout = onLogout
         self.onOpenDrawer = onOpenDrawer
     }

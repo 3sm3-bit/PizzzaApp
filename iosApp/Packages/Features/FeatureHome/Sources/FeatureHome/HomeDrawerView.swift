@@ -10,6 +10,10 @@ import CoreUI
 struct HomeDrawerView: View {
     @Binding var isOpen: Bool
     let userName: String
+    /// Sin sesión (modo invitado) se muestra "Iniciar sesión" en lugar de
+    /// "Eliminar cuenta" y "Cerrar sesión".
+    var isLoggedIn: Bool = true
+    var onLogin: () -> Void = {}
     let onNavigateToInfo: () -> Void
     var onNavigateToDeleteUser: () -> Void = {}
     let onLogout: () -> Void
@@ -102,45 +106,29 @@ struct HomeDrawerView: View {
                     }
                     
                     Divider().padding(.vertical, 8)
-                    Button(action: {
-                        withAnimation { isOpen = false }
-                        onNavigateToDeleteUser()
-                    }) {
-                        HStack(spacing: 16) {
-                            Image("ic_delete_user")
-                                .resizable()
-                                .scaledToFit()
-                                .frame(width: 24, height: 24)
-                        
-                            Text("Eliminar usuario")
-                                .font(Font.uiMontM14)
-                                .foregroundColor(Color.uiTayRed600)
-                            
-                            Spacer()
-                        }
-                        .padding(.vertical, 12)
-                        .padding(.horizontal, 8)
-                    }
+                    if isLoggedIn {
+                        accountRows
+                    } else {
+                        Button(action: {
+                            withAnimation { isOpen = false }
+                            onLogin()
+                        }) {
+                            HStack(spacing: 16) {
+                                Image(systemName: "person.crop.circle")
+                                    .resizable()
+                                    .scaledToFit()
+                                    .foregroundColor(Color.uiTayRed600)
+                                    .frame(width: 24, height: 24)
 
-                    Button(action: {
-                        withAnimation { isOpen = false }
-                        onLogout()
-                    }) {
-                        HStack(spacing: 16) {
-                            Image(systemName:"rectangle.portrait.and.arrow.right")
-                                .resizable()
-                                .scaledToFit()
-                                .foregroundColor(Color.uiTayRed600)
-                                .frame(width: 24, height: 24)
-                        
-                            Text("Cerrar sesión")
-                                .font(Font.uiMontM14)
-                                .foregroundColor(Color.uiTayRed600)
-                            
-                            Spacer()
+                                Text("Iniciar sesión o registrarse")
+                                    .font(Font.uiMontM14)
+                                    .foregroundColor(Color.uiTayRed600)
+
+                                Spacer()
+                            }
+                            .padding(.vertical, 12)
+                            .padding(.horizontal, 8)
                         }
-                        .padding(.vertical, 12)
-                        .padding(.horizontal, 8)
                     }
                 }
                 .padding(16)
@@ -150,6 +138,51 @@ struct HomeDrawerView: View {
         .frame(width: width)
         .background(Color.white)
         .edgesIgnoringSafeArea(.vertical)
+    }
+
+    /// Opciones de la cuenta: solo con sesión iniciada.
+    @ViewBuilder
+    private var accountRows: some View {
+        Button(action: {
+            withAnimation { isOpen = false }
+            onNavigateToDeleteUser()
+        }) {
+            HStack(spacing: 16) {
+                Image("ic_delete_user")
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: 24, height: 24)
+            
+                Text("Eliminar cuenta")
+                    .font(Font.uiMontM14)
+                    .foregroundColor(Color.uiTayRed600)
+                
+                Spacer()
+            }
+            .padding(.vertical, 12)
+            .padding(.horizontal, 8)
+        }
+
+        Button(action: {
+            withAnimation { isOpen = false }
+            onLogout()
+        }) {
+            HStack(spacing: 16) {
+                Image(systemName:"rectangle.portrait.and.arrow.right")
+                    .resizable()
+                    .scaledToFit()
+                    .foregroundColor(Color.uiTayRed600)
+                    .frame(width: 24, height: 24)
+            
+                Text("Cerrar sesión")
+                    .font(Font.uiMontM14)
+                    .foregroundColor(Color.uiTayRed600)
+                
+                Spacer()
+            }
+            .padding(.vertical, 12)
+            .padding(.horizontal, 8)
+        }
     }
 
     private func openUrl(_ urlString: String) {

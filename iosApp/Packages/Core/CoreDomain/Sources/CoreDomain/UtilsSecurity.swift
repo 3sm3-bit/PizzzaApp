@@ -10,18 +10,13 @@ import UIKit
 
 public class UtilsSecurity {
 
+    /// Devuelve `true` si el dispositivo tiene jailbreak. En el simulador siempre devuelve `false`.
     public static func getJailbrokenStatus() -> Bool {
-        var isSimulator: Bool {
 #if targetEnvironment(simulator)
-            return true
+        return false
 #else
-            return false
+        return neoValidRoot()
 #endif
-        }
-        switch isSimulator {
-        case true: return true
-        case false: return neoValidRoot()
-        }
     }
 
     private static func neoValidRoot() -> Bool {

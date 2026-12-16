@@ -13,14 +13,18 @@ import CoreUI
 
 public struct OrdersView: View {
     let orders: [ParentOrderModel]
+    let isLoggedIn: Bool
     let onRefresh: (_ forceLoading: Bool) -> Void
+    let onLogin: () -> Void
     var onLogout: () -> Void
     var onOpenDrawer: () -> Void = {}
     @Environment(\.pizzaRouter) private var router
 
     public init(input: OrdersTabInput) {
         self.orders = input.orders
+        self.isLoggedIn = input.isLoggedIn
         self.onRefresh = input.onRefresh
+        self.onLogin = input.onLogin
         self.onLogout = input.onLogout
         self.onOpenDrawer = input.onOpenDrawer
     }
@@ -29,13 +33,29 @@ public struct OrdersView: View {
     
     public var body: some View {
         VStack(spacing: 0) {
-            UiToolBarHome(typeFlow: false, onClick: {
+            // Invitado: sin botones de refrescar ni historial (necesitan sesión).
+            UiToolBarHome(typeFlow: !isLoggedIn, onClick: {
                 onRefresh(true)
             }, onOpenDrawer: onOpenDrawer, onOpenHistory: {
                 showOrderHistory = true
             })
             
-            if orders.isEmpty {
+            if !isLoggedIn {
+                Spacer()
+                VStack(spacing: 16) {
+                    Image(systemName: "person.crop.circle")
+                        .font(.system(size: 64))
+                        .foregroundColor(.gray)
+                    Text("Inicia sesión para ver tus pedidos")
+                        .font(PizzaFonts.medium14)
+                        .foregroundColor(.gray)
+                    UITayButton(text: "Iniciar sesión") {
+                        onLogin()
+                    }
+                    .padding(.horizontal, 48)
+                }
+                Spacer()
+            } else if orders.isEmpty {
                 Spacer()
                 VStack(spacing: 16) {
                     Image(systemName: "bag")
@@ -64,7 +84,9 @@ public struct OrdersView: View {
         }
         .onAppear {
             // Ya no forzamos el loading (forceLoading: false) para evitar el bloqueo al navegar
-            onRefresh(false)
+            if isLoggedIn {
+                onRefresh(false)
+            }
         }
         .background(PizzaColors.background)
         .fullScreenCover(item: $selectedOrderForMonitoring) { order in

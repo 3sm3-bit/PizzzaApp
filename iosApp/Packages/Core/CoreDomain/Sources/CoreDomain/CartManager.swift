@@ -19,7 +19,6 @@ public class CartManager: ObservableObject {
     @Published public var deliveryProducts: [ProductModel] = []
     @Published public var branches: [BranchModel] = []
     @Published public var branchId: String = "1"
-    @Published public var selectedProduct: ProductModel? = nil
     @Published public var pendingOrderUid: String = ""
     /// true mientras se crea la orden y la sesión de pago (bloquea doble toque).
     @Published public private(set) var isStartingPayment: Bool = false
@@ -72,10 +71,6 @@ public class CartManager: ObservableObject {
                 cart.append(OrderItemSwift(product: product, quantity: quantity))
             }
         }
-    }
-    
-    public func removeItem(at indexSet: IndexSet) {
-        cart.remove(atOffsets: indexSet)
     }
     
     public func clearCart() {

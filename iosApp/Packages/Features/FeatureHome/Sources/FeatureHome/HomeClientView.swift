@@ -35,7 +35,9 @@ public struct HomeClientView: View {
         router.cartTab({ activeAlert = .logout }, { isDrawerOpen = true }),
         router.ordersTab(OrdersTabInput(
             orders: viewModel.orders,
+            isLoggedIn: managerAPP.isLoggedIn,
             onRefresh: { viewModel.getGeneralOrderList(forceLoading: $0) },
+            onLogin: { managerAPP.requestLogin() },
             onLogout: { activeAlert = .logout },
             onOpenDrawer: { isDrawerOpen = true }
         )),
@@ -56,6 +58,9 @@ public struct HomeClientView: View {
                     badgeInfo = (2, newValue)
                 }
                 .onAppear{
+                    // Home se vuelve a crear al regresar del login: el carrito
+                    // se conserva, así que el contador se recalcula aquí.
+                    badgeInfo = (2, cartManager.cart.count)
                     viewModel.loadProductsFromLocal()
                     self.tabs = [
                         UITayTabItem(id : 0,iconName: "ic_pizza",title: "Pizza"),
@@ -68,6 +73,10 @@ public struct HomeClientView: View {
                 HomeDrawerView(
                     isOpen: $isDrawerOpen,
                     userName: cartManager.userName,
+                    isLoggedIn: managerAPP.isLoggedIn,
+                    onLogin: {
+                        managerAPP.requestLogin()
+                    },
                     onNavigateToInfo: {
                         showInfoView = true
                     },
@@ -88,7 +97,7 @@ public struct HomeClientView: View {
                     message: Text("¿Estás seguro de que deseas cerrar sesión?"),
                     primaryButton: .destructive(Text("Sí, salir"), action: {
                         viewModel.logout {
-                            managerAPP.currentScreen = .auth
+                            managerAPP.didLogout()
                         }
                     }),
                     secondaryButton: .cancel(Text("No"))
@@ -99,7 +108,7 @@ public struct HomeClientView: View {
                     message: Text("Esta acción es permanente. Al eliminar tu cuenta se borrará todo tu historial de pedidos, direcciones y datos registrados."),
                     primaryButton: .destructive(Text("Sí, eliminar"), action: {
                         viewModel.deleteUser {
-                            managerAPP.currentScreen = .auth
+                            managerAPP.didLogout()
                         }
                     }),
                     secondaryButton: .cancel(Text("Cancelar"))

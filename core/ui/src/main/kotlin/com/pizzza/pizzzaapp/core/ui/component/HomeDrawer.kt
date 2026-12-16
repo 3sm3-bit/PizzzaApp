@@ -5,13 +5,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.ModalDrawerSheet
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import com.pizzza.pizzzaapp.core.ui.R
 import com.valu.uitaycompose.model.UiTayNavBarItem
-import com.valu.uitaycompose.model.UiTayNavBarModel
-import com.valu.uitaycompose.utils.tay_grey_400
 import com.valu.uitaycompose.utils.tay_red_400
-import com.valu.uitaycompose.utils.tay_red_600
 
 @Composable
 fun HomeDrawer(
