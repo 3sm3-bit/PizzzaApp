@@ -38,3 +38,8 @@ iosApp/Packages/Core/SharedKMP/Shared.xcframework/
 iosApp/build-shared-xcframework.log
 iosApp/Packages/.swiftpm/
 iosApp/Packages/.build/
+
+# Datos personales de Xcode (schemes de usuario, estado de la UI, breakpoints).
+# Un scheme personal sin el pre-action hacía que no se recompilara Shared.xcframework.
+xcuserdata/
+*.xcuserstate
