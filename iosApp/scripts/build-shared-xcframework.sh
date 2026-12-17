@@ -63,7 +63,7 @@ trap 'rm -rf "$TMP_DIR"' EXIT
 
 if [ -n "$TARGET" ]; then
   echo "▶︎ Compilando solo el slice $TARGET (Debug, arquitectura activa)…"
-  ./gradlew ":shared:linkDebugFramework${TARGET}"
+  ./gradlew ":shared:linkDebugFramework${TARGET}" -Pios.configuration=Debug
 
   # Gradle nombra los directorios de salida con el target en minúscula inicial.
   TARGET_DIR="$(echo "$TARGET" | cut -c1 | tr 'A-Z' 'a-z')$(echo "$TARGET" | cut -c2-)"
@@ -79,13 +79,26 @@ if [ -n "$TARGET" ]; then
   SRC="$TMP_DIR/Shared.xcframework"
 else
   echo "▶︎ Compilando Shared.xcframework completo ($VARIANT)…"
-  ./gradlew ":shared:assembleShared${VARIANT}XCFramework"
+  ./gradlew ":shared:assembleShared${VARIANT}XCFramework" -Pios.configuration="$VARIANT"
   SRC="$ROOT_DIR/shared/build/XCFrameworks/$OUT_DIR/Shared.xcframework"
 fi
 
 if [ ! -d "$SRC" ]; then
   echo "error: no se encontró $SRC" >&2
   exit 1
+fi
+
+# Deja en el log qué URL quedó compilada, y falla si no coincide con la
+# configuración (evita subir a la tienda un build apuntando a desarrollo).
+BUILD_CONFIG="$ROOT_DIR/shared/build/generated/sources/buildConfig/main/com/pizzza/pizzzaapp/shared/BuildConfig.kt"
+if grep -q "IS_DEBUG: Boolean = true" "$BUILD_CONFIG" 2>/dev/null; then
+  echo "ℹ︎ IS_DEBUG=true → URL de DESARROLLO"
+  if [ "$VARIANT" = "Release" ]; then
+    echo "error: build Release compilado con IS_DEBUG=true (URL de desarrollo)" >&2
+    exit 1
+  fi
+else
+  echo "ℹ︎ IS_DEBUG=false → URL de PRODUCCIÓN"
 fi
 
 # --- Copiar solo si cambió --------------------------------------------------
