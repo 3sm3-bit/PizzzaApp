@@ -23,11 +23,11 @@ val urlPro: String = localProperties.getProperty("URL_PRO") ?: ""
 
 buildConfig {
     packageName.set("com.pizzza.pizzzaapp.shared")
-    val isIosDebug = System.getenv("CONFIGURATION") == "Debug"
-    val isAndroidDebugOrDev = project.gradle.startParameter.taskNames.any {
-        it.contains("Debug", ignoreCase = true) || it.contains("Dev", ignoreCase = true)
-    }
-    val isDebug = isAndroidDebugOrDev || isIosDebug || project.hasProperty("debug")
+    val configuration = project.findProperty("configuration")?.toString() ?: System.getenv("CONFIGURATION") ?: "Release"
+    val isIosDebug = configuration.equals("Debug", ignoreCase = true)
+    val isAndroidDebug = project.gradle.startParameter.taskNames.any { it.contains("Debug", ignoreCase = true) } && 
+                          !project.gradle.startParameter.taskNames.any { it.contains("Release", ignoreCase = true) }
+    val isDebug = isIosDebug || isAndroidDebug
     
     buildConfigField("Boolean", "IS_DEBUG", isDebug.toString())
     buildConfigField("String", "BASE_URL_SERVICE", "\"$urlPro\"")
