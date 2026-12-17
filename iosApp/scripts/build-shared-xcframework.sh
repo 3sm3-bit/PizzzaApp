@@ -63,7 +63,7 @@ trap 'rm -rf "$TMP_DIR"' EXIT
 
 if [ -n "$TARGET" ]; then
   echo "▶︎ Compilando solo el slice $TARGET (Debug, arquitectura activa)…"
-  ./gradlew ":shared:linkDebugFramework${TARGET}" -Pios.configuration=Debug
+  ./gradlew ":shared:linkDebugFramework${TARGET}" -Pconfiguration="Debug"
 
   # Gradle nombra los directorios de salida con el target en minúscula inicial.
   TARGET_DIR="$(echo "$TARGET" | cut -c1 | tr 'A-Z' 'a-z')$(echo "$TARGET" | cut -c2-)"
@@ -79,7 +79,7 @@ if [ -n "$TARGET" ]; then
   SRC="$TMP_DIR/Shared.xcframework"
 else
   echo "▶︎ Compilando Shared.xcframework completo ($VARIANT)…"
-  ./gradlew ":shared:assembleShared${VARIANT}XCFramework" -Pios.configuration="$VARIANT"
+  ./gradlew ":shared:assembleShared${VARIANT}XCFramework" -Pconfiguration="$VARIANT"
   SRC="$ROOT_DIR/shared/build/XCFrameworks/$OUT_DIR/Shared.xcframework"
 fi
 

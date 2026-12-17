@@ -23,17 +23,11 @@ val urlPro: String = localProperties.getProperty("URL_PRO") ?: ""
 
 buildConfig {
     packageName.set("com.pizzza.pizzzaapp.shared")
-    // iOS: el script de Xcode pasa la configuración explícita con
-    // -Pios.configuration=Debug|Release. Si no viene (p. ej. Gradle lanzado a
-    // mano), se usa la variable CONFIGURATION que exporta Xcode.
-    val iosConfiguration = providers.gradleProperty("ios.configuration")
-        .orElse(providers.environmentVariable("CONFIGURATION"))
-        .orNull
-    val isIosDebug = iosConfiguration == "Debug"
-    val isAndroidDebugOrDev = project.gradle.startParameter.taskNames.any {
-        it.contains("Debug", ignoreCase = true) || it.contains("Dev", ignoreCase = true)
-    }
-    val isDebug = isAndroidDebugOrDev || isIosDebug || project.hasProperty("debug")
+    val configuration = project.findProperty("configuration")?.toString() ?: System.getenv("CONFIGURATION") ?: "Release"
+    val isIosDebug = configuration.equals("Debug", ignoreCase = true)
+    val isAndroidDebug = project.gradle.startParameter.taskNames.any { it.contains("Debug", ignoreCase = true) } && 
+                          !project.gradle.startParameter.taskNames.any { it.contains("Release", ignoreCase = true) }
+    val isDebug = isIosDebug || isAndroidDebug
     
     buildConfigField("Boolean", "IS_DEBUG", isDebug.toString())
     buildConfigField("String", "BASE_URL_SERVICE", "\"$urlPro\"")
