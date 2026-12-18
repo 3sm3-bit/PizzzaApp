@@ -1,5 +1,6 @@
 package com.pizzza.pizzzaapp.repository.network.exception
 
+import io.ktor.client.plugins.HttpRequestTimeoutException
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonArray
@@ -64,9 +65,12 @@ class ErrorNetwork : Exception("No hay conexión a internet")
 
 fun Throwable.toAppException(): Exception {
     val message = this.message ?: "Error desconocido"
-    if (message.contains("UnresolvedAddressException", ignoreCase = true) ||
+    // Timeouts de Ktor: "Request/Connect/Socket timeout has expired".
+    if (this is HttpRequestTimeoutException ||
+        message.contains("UnresolvedAddressException", ignoreCase = true) ||
         message.contains("ConnectException", ignoreCase = true) ||
-        message.contains("socket timeout", ignoreCase = true)) {
+        message.contains("socket timeout", ignoreCase = true) ||
+        message.contains("timeout has expired", ignoreCase = true)) {
         return ErrorNetwork()
     }
 

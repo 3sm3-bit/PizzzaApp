@@ -78,6 +78,7 @@ kotlin {
         }
         androidUnitTest.dependencies {
             implementation(libs.mockk)
+            implementation(project(":core:testing"))
         }
     }
 }
@@ -92,6 +93,9 @@ configure<com.android.build.api.dsl.ApplicationExtension> {
         targetSdk = libs.versions.android.targetSdk.get().toInt()
         versionCode = 2
         versionName = "1.0.1"
+
+        // Runner que arranca TestApplication (Koin sin Places) en los tests instrumentales.
+        testInstrumentationRunner = "com.pizzza.pizzzaapp.PizzaTestRunner"
 
         manifestPlaceholders["MAPS_API_KEY"] = mapsApiKey
         resValue("string", "maps_api_key", mapsApiKey)
@@ -126,6 +130,8 @@ configure<com.android.build.api.dsl.ApplicationExtension> {
     packaging {
         resources {
             excludes += "/META-INF/{AL2.0,LGPL2.1}"
+            // Licencias duplicadas de JUnit 5 (vienen con MockK en los tests instrumentales).
+            excludes += "/META-INF/LICENSE*.md"
         }
     }
     buildTypes {
@@ -175,4 +181,11 @@ dependencies {
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
     androidTestImplementation(libs.androidx.test.runner)
+    // androidx.test (espresso/ext-junit) pide versiones más nuevas que las que resuelve la app;
+    // Gradle exige que coincidan con el runtime de la app, así que se suben solo en debug.
+    debugImplementation("androidx.concurrent:concurrent-futures:1.2.0")
+    debugImplementation("com.google.errorprone:error_prone_annotations:2.30.0")
+    androidTestImplementation(libs.koin.test.junit4)
+    androidTestImplementation(libs.navigation.testing)
+    androidTestImplementation(project(":core:testing"))
 }

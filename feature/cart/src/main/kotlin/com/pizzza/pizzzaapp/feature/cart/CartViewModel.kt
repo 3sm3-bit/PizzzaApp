@@ -12,13 +12,17 @@ import com.pizzza.pizzzaapp.repository.network.model.ConfirmOrderRequest
 import com.pizzza.pizzzaapp.repository.network.model.OrderResponse
 import kotlinx.coroutines.flow.StateFlow
 import java.util.UUID
-import java.util.concurrent.atomic.AtomicBoolean
 
 class CartViewModel(
     private val dataUseCase: DataUseCase,
     private val globalUiStateManager: GlobalUiStateManager,
-    private val appDataOrder: AppDataOrder
-) : BaseViewModel() {
+    private val appDataOrder: AppDataOrder,
+    /** Genera los IDs de pedido; en los tests se reemplaza por uno fijo. */
+    private val newId: () -> String = { UUID.randomUUID().toString() },
+) : BaseViewModel(globalUiStateManager) {
+
+    private val isStartingPayment get() = appDataOrder.isStartingPayment
+    private val isConfirmingOrder get() = appDataOrder.isConfirmingOrder
 
     val cartUiState: StateFlow<OrderUiState> = appDataOrder.state
 
@@ -48,8 +52,8 @@ class CartViewModel(
     }
 
     fun loadUserAddress() {
-        execute(loading = false, globalUiStateManager = globalUiStateManager) {
-            val user = io { dataUseCase.getUserLocal() }
+        execute(loading = false) {
+            val user = dataUseCase.getUserLocal()
             if (user != null && (cartUiState.value.deliveryAddress.isBlank() || cartUiState.value.deliveryAddress == "Selecciona dirección en el mapa")) {
                 appDataOrder.update {
                     it.copy(
@@ -79,7 +83,7 @@ class CartViewModel(
             onReady()
             return
         }
-        execute(globalUiStateManager = globalUiStateManager) {
+        execute {
             try {
                 val priceStr = dataUseCase.calculatePriceDelivery(state.branchId, state.latitude, state.longitude)
                 val priceDouble = priceStr.toDoubleOrNull()
@@ -94,7 +98,7 @@ class CartViewModel(
     fun startPayment(onUrlReady: (String) -> Unit) {
         // Evita que un doble toque cree dos órdenes en el servidor.
         if (!isStartingPayment.compareAndSet(false, true)) return
-        execute(globalUiStateManager = globalUiStateManager) {
+        execute {
             try {
                 val state = cartUiState.value
                 if (state.cart.isEmpty()) return@execute
@@ -108,7 +112,7 @@ class CartViewModel(
                 val deliveryPriceStr = if (state.receptionMode == "DELIVERY") deliveryPriceDouble.toLong().toString() else "0"
                 val total = cartProductsTotal + deliveryPriceDouble
 
-                val user = io { dataUseCase.getUserLocal() }
+                val user = dataUseCase.getUserLocal()
 
                 val orderRequest = state.cart.mapIndexed { index, item ->
                     val isDelivery = state.receptionMode == "DELIVERY"
@@ -118,7 +122,7 @@ class CartViewModel(
                     val itemPriceTotal = if (isDelivery && index == 0) itemSubtotal + deliveryPriceDouble else itemSubtotal
 
                     OrderResponse(
-                        uid = UUID.randomUUID().toString().replace("-", "").substring(0, 16),
+                        uid = newId().replace("-", "").take(16),
                         nameClient = "${user?.names}",
                         quantity = item.quantity.toString(),
                         type = item.product.type,
@@ -147,20 +151,18 @@ class CartViewModel(
                     )
                 }
 
-                val mobileResponse = io { dataUseCase.createOrderMobile(orderRequest) }
+                val mobileResponse = dataUseCase.createOrderMobile(orderRequest)
                 val generalUid = mobileResponse.ordenGeneral?.uid ?: ""
                 if (generalUid.isNotBlank()) {
                     appDataOrder.update { it.copy(pendingOrderUid = generalUid) }
                 }
 
-                val orderId = generalUid.ifBlank { UUID.randomUUID().toString() }
-                val paymentUrl = io { 
-                    dataUseCase.createPaymentSession(
-                        amount = total,
-                        email = user?.email ?: "",
-                        orderId = orderId
-                    ) 
-                }
+                val orderId = generalUid.ifBlank { newId() }
+                val paymentUrl = dataUseCase.createPaymentSession(
+                    amount = total,
+                    email = user?.email ?: "",
+                    orderId = orderId
+                ) 
             
                 if (paymentUrl.isNotBlank()) {
                     onUrlReady(paymentUrl)
@@ -177,71 +179,69 @@ class CartViewModel(
         if (!isConfirmingOrder.compareAndSet(false, true)) return
         val state = cartUiState.value
 
-        execute(globalUiStateManager = globalUiStateManager) {
+        execute {
             try {
                 val pendingUid = state.pendingOrderUid
 
-                io {
-                    if (pendingUid.isNotBlank()) {
+                if (pendingUid.isNotBlank()) {
+                    dataUseCase.confirmOrderMobile(
+                        ordenGeneralUid = pendingUid,
+                        request = ConfirmOrderRequest(state = "CONFIRMADO", statePay = statePay)
+                    )
+                } else if (state.cart.isNotEmpty()) {
+                    val user = dataUseCase.getUserLocal()
+                    val cartProductsTotal = state.cart.sumOf { item ->
+                        val basePrice = item.product.price.toDoubleOrNull() ?: 0.0
+                        val crustPrice = if (item.cheeseFilledCrust) item.product.priceChosse.toDoubleOrNull() ?: 0.0 else 0.0
+                        (basePrice + crustPrice) * item.quantity
+                    }
+                    val deliveryPriceDouble = state.calculateDeliveryPrice()
+                    val deliveryPrice = deliveryPriceDouble.toLong().toString()
+
+                    val orderRequest = state.cart.mapIndexed { index, item ->
+                        val isDelivery = state.receptionMode == "DELIVERY"
+                        val itemPrice = (item.product.price.toDoubleOrNull() ?: 0.0) +
+                                (if (item.cheeseFilledCrust) item.product.priceChosse.toDoubleOrNull() ?: 0.0 else 0.0)
+                        val itemSubtotal = itemPrice * item.quantity
+                        val itemPriceTotal = if (isDelivery && index == 0) itemSubtotal + deliveryPriceDouble else itemSubtotal
+
+                        OrderResponse(
+                            uid = newId().replace("-", "").take(16),
+                            nameClient = "${user?.names}",
+                            quantity = item.quantity.toString(),
+                            type = item.product.type,
+                            symbol = item.product.currencySymbol,
+                            nameProduct = item.product.nameProduct,
+                            tamanio = item.product.tamanio,
+                            typeDough = item.typeDough,
+                            cheeseFilledCrust = if (item.cheeseFilledCrust) "SI" else "NO",
+                            note = item.note,
+                            phone = user?.phone ?: "",
+                            price = item.product.price,
+                            priceTotal = if (itemPriceTotal % 1.0 == 0.0) itemPriceTotal.toLong().toString() else String.format(java.util.Locale.US, "%.2f", itemPriceTotal),
+                            state = "CONFIRMADO",
+                            address = if (isDelivery) state.deliveryAddress else "RECOJO EN LOCAL",
+                            reception = state.receptionMode,
+                            priceDelivery = deliveryPrice,
+                            priceChosse = item.product.priceChosse,
+                            idOrden = "",
+                            branchId = state.branchId,
+                            userId = user?.uid ?: "",
+                            latitude = if (isDelivery) state.latitude else "0",
+                            longitude = if (isDelivery) state.longitude else "0",
+                            statePay = statePay,
+                            canal = "A1P9X2",
+                            idProductPoster = item.product.idProductPoster
+                        )
+                    }
+
+                    val mobileResponse = dataUseCase.createOrderMobile(orderRequest)
+                    val generalUid = mobileResponse.ordenGeneral?.uid ?: ""
+                    if (generalUid.isNotBlank()) {
                         dataUseCase.confirmOrderMobile(
-                            ordenGeneralUid = pendingUid,
+                            ordenGeneralUid = generalUid,
                             request = ConfirmOrderRequest(state = "CONFIRMADO", statePay = statePay)
                         )
-                    } else if (state.cart.isNotEmpty()) {
-                        val user = dataUseCase.getUserLocal()
-                        val cartProductsTotal = state.cart.sumOf { item ->
-                            val basePrice = item.product.price.toDoubleOrNull() ?: 0.0
-                            val crustPrice = if (item.cheeseFilledCrust) item.product.priceChosse.toDoubleOrNull() ?: 0.0 else 0.0
-                            (basePrice + crustPrice) * item.quantity
-                        }
-                        val deliveryPriceDouble = state.calculateDeliveryPrice()
-                        val deliveryPrice = deliveryPriceDouble.toLong().toString()
-
-                        val orderRequest = state.cart.mapIndexed { index, item ->
-                            val isDelivery = state.receptionMode == "DELIVERY"
-                            val itemPrice = (item.product.price.toDoubleOrNull() ?: 0.0) +
-                                    (if (item.cheeseFilledCrust) item.product.priceChosse.toDoubleOrNull() ?: 0.0 else 0.0)
-                            val itemSubtotal = itemPrice * item.quantity
-                            val itemPriceTotal = if (isDelivery && index == 0) itemSubtotal + deliveryPriceDouble else itemSubtotal
-
-                            OrderResponse(
-                                uid = UUID.randomUUID().toString().replace("-", "").substring(0, 16),
-                                nameClient = "${user?.names}",
-                                quantity = item.quantity.toString(),
-                                type = item.product.type,
-                                symbol = item.product.currencySymbol,
-                                nameProduct = item.product.nameProduct,
-                                tamanio = item.product.tamanio,
-                                typeDough = item.typeDough,
-                                cheeseFilledCrust = if (item.cheeseFilledCrust) "SI" else "NO",
-                                note = item.note,
-                                phone = user?.phone ?: "",
-                                price = item.product.price,
-                                priceTotal = if (itemPriceTotal % 1.0 == 0.0) itemPriceTotal.toLong().toString() else String.format(java.util.Locale.US, "%.2f", itemPriceTotal),
-                                state = "CONFIRMADO",
-                                address = if (isDelivery) state.deliveryAddress else "RECOJO EN LOCAL",
-                                reception = state.receptionMode,
-                                priceDelivery = deliveryPrice,
-                                priceChosse = item.product.priceChosse,
-                                idOrden = "",
-                                branchId = state.branchId,
-                                userId = user?.uid ?: "",
-                                latitude = if (isDelivery) state.latitude else "0",
-                                longitude = if (isDelivery) state.longitude else "0",
-                                statePay = statePay,
-                                canal = "A1P9X2",
-                                idProductPoster = item.product.idProductPoster
-                            )
-                        }
-
-                        val mobileResponse = dataUseCase.createOrderMobile(orderRequest)
-                        val generalUid = mobileResponse.ordenGeneral?.uid ?: ""
-                        if (generalUid.isNotBlank()) {
-                            dataUseCase.confirmOrderMobile(
-                                ordenGeneralUid = generalUid,
-                                request = ConfirmOrderRequest(state = "CONFIRMADO", statePay = statePay)
-                            )
-                        }
                     }
                 }
 
@@ -272,13 +272,12 @@ class CartViewModel(
         onComplete()
 
         if (pendingUid.isNotBlank()) {
-            execute(loading = false) {
-                io {
-                    try {
-                        dataUseCase.deleteGeneralOrder(pendingUid)
-                    } catch (e: Exception) {
-                        e.printStackTrace()
-                    }
+            // En segundo plano: no muestra loader ni diálogo de error.
+            execute(loading = false, showInGlobalUi = false) {
+                try {
+                    dataUseCase.deleteGeneralOrder(pendingUid)
+                } catch (e: Exception) {
+                    e.printStackTrace()
                 }
             }
         }
@@ -286,10 +285,5 @@ class CartViewModel(
 
     fun resetState() {
         appDataOrder.reset()
-    }
-
-    private companion object {
-        val isStartingPayment = AtomicBoolean(false)
-        val isConfirmingOrder = AtomicBoolean(false)
     }
 }

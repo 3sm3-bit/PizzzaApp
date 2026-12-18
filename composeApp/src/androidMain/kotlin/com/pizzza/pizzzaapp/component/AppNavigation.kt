@@ -30,9 +30,15 @@ import com.pizzza.pizzzaapp.feature.info.ScreenInfoWebView
 import com.pizzza.pizzzaapp.ui.splash.SplashScreen
 import org.koin.compose.viewmodel.koinViewModel
 
+/**
+ * Grafo de navegación de la app.
+ * @param navController por defecto el de la app; los tests instrumentales
+ *   pasan un `TestNavHostController` para comprobar a qué pantalla se navega.
+ */
 @Composable
-fun AppNavigation() {
-    val navController: NavHostController = rememberNavController()
+fun AppNavigation(
+    navController: NavHostController = rememberNavController(),
+) {
     val onBack: () -> Unit = { navController.popBackStack() }
 
     NavHost(

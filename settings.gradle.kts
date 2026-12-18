@@ -34,6 +34,7 @@ include(":shared")
 // Core Modules
 include(":core:ui")
 include(":core:navigation")
+include(":core:testing")
 
 // Feature Modules
 include(":feature:auth")

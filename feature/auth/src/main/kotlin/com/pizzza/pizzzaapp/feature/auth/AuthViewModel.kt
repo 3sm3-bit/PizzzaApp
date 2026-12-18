@@ -16,7 +16,7 @@ class AuthViewModel(
     private val dataUseCase: DataUseCase,
     private val globalUiStateManager: GlobalUiStateManager,
     private val appDataOrder: AppDataOrder
-) : BaseViewModel() {
+) : BaseViewModel(globalUiStateManager) {
 
     private val _authUiState = MutableStateFlow(AuthUiState())
     val authUiState: StateFlow<AuthUiState> = _authUiState.asStateFlow()
@@ -70,12 +70,12 @@ class AuthViewModel(
     }
 
     fun login(onSuccess: () -> Unit) {
-        execute(globalUiStateManager = globalUiStateManager) {
+        execute {
             val request = LoginRequest(
                 nameUser = _authUiState.value.user.trim(),
                 password = _authUiState.value.pass.trim()
             )
-            val response = io { dataUseCase.login(request) }
+            val response = dataUseCase.login(request)
             val userValid = response.finalUser
             val userRole = userValid.rol?.uppercase() ?: ""
             if (userRole != "CLIENTE" && userRole != "ADMIN") {
@@ -87,7 +87,7 @@ class AuthViewModel(
             }
 
             val userModel = response.toUserModel()
-            io { dataUseCase.saveUserLocal(userModel) }
+            dataUseCase.saveUserLocal(userModel)
 
             appDataOrder.update {
                 it.copy(
@@ -110,8 +110,8 @@ class AuthViewModel(
     }
 
     fun checkExistingUser(onResult: (String?) -> Unit) {
-        execute(loading = false, globalUiStateManager = globalUiStateManager) {
-            val user = io { dataUseCase.checkSessionAndRefreshToken() }
+        execute(loading = false) {
+            val user = dataUseCase.checkSessionAndRefreshToken()
             if (user != null) {
                 _authUiState.update {
                     it.copy(
@@ -136,8 +136,8 @@ class AuthViewModel(
     }
 
     fun loadUserLocal() {
-        execute(loading = false, globalUiStateManager = globalUiStateManager) {
-            val user = io { dataUseCase.getUserLocal() }
+        execute(loading = false) {
+            val user = dataUseCase.getUserLocal()
             if (user != null) {
                 _authUiState.update {
                     it.copy(
@@ -154,7 +154,7 @@ class AuthViewModel(
     }
 
     fun register(onSuccess: (String) -> Unit) {
-        execute(globalUiStateManager = globalUiStateManager) {
+        execute {
             val state = _authUiState.value
             val request = UserResponse(
                 nameUser = state.nameUser.trim(),
@@ -170,14 +170,14 @@ class AuthViewModel(
                 longitude = state.longitude.trim(),
                 latitude = state.latitude.trim()
             )
-            val response = io { dataUseCase.registerUser(request) }
+            val response = dataUseCase.registerUser(request)
             onSuccess(response)
         }
     }
 
     fun logout(onSuccess: () -> Unit) {
-        execute(globalUiStateManager = globalUiStateManager) {
-            io { dataUseCase.logout() }
+        execute {
+            dataUseCase.logout()
             appDataOrder.update { state ->
                 state.copy(
                     cart = emptyList(),
@@ -195,13 +195,13 @@ class AuthViewModel(
     }
 
     fun deleteUser(onSuccess: () -> Unit) {
-        execute(globalUiStateManager = globalUiStateManager) {
-            val user = io { dataUseCase.getUserLocal() }
+        execute {
+            val user = dataUseCase.getUserLocal()
             val userId = user?.uid ?: ""
             if (userId.isNotBlank()) {
-                io { dataUseCase.deleteUser(userId) }
+                dataUseCase.deleteUser(userId)
             } else {
-                io { dataUseCase.logout() }
+                dataUseCase.logout()
             }
             appDataOrder.update { state ->
                 state.copy(

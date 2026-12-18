@@ -82,6 +82,7 @@ kotlin {
             implementation(libs.kotlinx.coroutines.test)
             implementation(libs.turbine)
             implementation(libs.koin.test)
+            implementation(libs.ktor.client.mock)
         }
 
         androidUnitTest.dependencies {
@@ -97,6 +98,10 @@ kotlin {
 configure<com.android.build.api.dsl.LibraryExtension> {
     namespace = "com.pizzza.pizzzaapp.shared"
     compileSdk = libs.versions.android.compileSdk.get().toInt()
+    // En los tests JVM, android.util.Log (usado por el logger de Ktor) devuelve 0 en lugar de fallar.
+    testOptions {
+        unitTests.isReturnDefaultValues = true
+    }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_21
         targetCompatibility = JavaVersion.VERSION_21

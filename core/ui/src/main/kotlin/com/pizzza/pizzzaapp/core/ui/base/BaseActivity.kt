@@ -23,12 +23,7 @@ import com.valu.uitaycompose.loading.UiTayProgress
 import com.valu.uitaycompose.model.UiTayDialogModel
 import com.valu.uitaycompose.utils.tay_red_600
 import org.koin.android.ext.android.inject
-import com.pizzza.pizzzaapp.core.ui.R
-import com.pizzza.pizzzaapp.repository.network.exception.UiTayApiException
-import com.pizzza.pizzzaapp.repository.network.exception.UnAuthorizedException
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 
 abstract class BaseActivity : ComponentActivity() {
 
@@ -60,22 +55,18 @@ abstract class BaseActivity : ComponentActivity() {
     abstract fun SetScreenConfig()
     abstract fun setDataGlobal()
 
+    private val sessionCleaner by lazy { SessionCleaner(dataUseCase, appDataOrder) }
+
+    /** Sesión expirada: borra la sesión y reinicia la app desde el splash. */
     private fun handleUnauthorized() {
-        lifecycleScope.launch(Dispatchers.IO) {
-            try {
-                dataUseCase.logout()
-            } catch (e: Exception) {
-                e.printStackTrace()
+        lifecycleScope.launch {
+            sessionCleaner.clear()
+            val intent = packageManager.getLaunchIntentForPackage(packageName)?.apply {
+                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
             }
-            appDataOrder.reset()
-            withContext(Dispatchers.Main) {
-                val intent = packageManager.getLaunchIntentForPackage(packageName)?.apply {
-                    flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
-                }
-                if (intent != null) {
-                    startActivity(intent)
-                    finish()
-                }
+            if (intent != null) {
+                startActivity(intent)
+                finish()
             }
         }
     }
@@ -109,21 +100,16 @@ abstract class BaseActivity : ComponentActivity() {
                         }
 
                         if (uiState.error) {
-                            val isUnauthorized = uiState.errorType is UnAuthorizedException ||
-                                    (uiState.errorType is UiTayApiException && (uiState.errorType as UiTayApiException).code == 401)
+                            val isUnauthorized = uiState.errorType.isUnauthorized()
 
-                            val errorInfo = uiState.errorType.mapperError()
+                            val errorInfo = (uiState.errorType ?: Throwable()).mapperError()
                             RenderGenericDialog(
                                 image = errorInfo.first,
                                 title = errorInfo.second,
                                 subTitle = errorInfo.third
-                            ) { dialogResult ->
+                            ) { _ ->
                                 globalUiStateManager.updateUiState { current ->
-                                    current.copy(
-                                        error = false,
-                                        popUpGeneric = true,
-                                        popUpGenericValue = dialogResult
-                                    )
+                                    current.copy(error = false)
                                 }
                                 if (isUnauthorized) {
                                     handleUnauthorized()
@@ -135,39 +121,5 @@ abstract class BaseActivity : ComponentActivity() {
             }
         }
         setDataGlobal()
-    }
-}
-
-fun Throwable.mapperError(): Triple<Int, String, String> {
-    return when (this) {
-        is UnAuthorizedException -> {
-            Triple(
-                R.drawable.ic_pizzza,
-                "Sesión Expirada",
-                "Tu sesión ha caducado. Por favor, vuelve a iniciar sesión."
-            )
-        }
-        is UiTayApiException -> {
-            if (this.code == 401) {
-                Triple(
-                    R.drawable.ic_pizzza,
-                    "Sesión Expirada",
-                    "Tu sesión ha caducado. Por favor, vuelve a iniciar sesión."
-                )
-            } else {
-                Triple(
-                    R.drawable.ic_pizzza,
-                    this.title.ifEmpty { "Error" },
-                    this.messageApi.ifEmpty { "Ocurrió un error inesperado" }
-                )
-            }
-        }
-        else -> {
-            Triple(
-                R.drawable.ic_pizzza,
-                "Error",
-                this.message ?: "Ocurrió un error inesperado"
-            )
-        }
     }
 }

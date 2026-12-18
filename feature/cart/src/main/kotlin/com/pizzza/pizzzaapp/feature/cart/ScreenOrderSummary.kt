@@ -11,6 +11,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pizzza.pizzzaapp.core.ui.singleton.LocalAppDataOrder
+import com.pizzza.pizzzaapp.core.ui.model.OrderUiState
+import androidx.compose.ui.platform.testTag
 import com.pizzza.pizzzaapp.core.ui.model.calculateDeliveryPrice
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -32,7 +34,15 @@ import com.valu.uitaycompose.utils.textM12
 import com.valu.uitaycompose.utils.textM14
 import org.koin.compose.viewmodel.koinViewModel
 
-@OptIn(ExperimentalMaterial3Api::class)
+/** Etiquetas para encontrar elementos de la pantalla en los tests de UI. */
+object OrderSummaryTestTags {
+    const val BACK = "summary_back"
+    fun item(itemId: String) = "summary_item_$itemId"
+    const val TOTAL = "summary_total"
+    const val PAY_BUTTON = "summary_pay"
+}
+
+/** Conecta [OrderSummaryContent] con [CartViewModel]. Es la que usa la navegación. */
 @Composable
 fun ScreenOrderSummary(
     cartViewModel: CartViewModel = koinViewModel(),
@@ -42,6 +52,25 @@ fun ScreenOrderSummary(
     onBack: () -> Unit,
 ) {
     val uiState by LocalAppDataOrder.current.state.collectAsStateWithLifecycle()
+    OrderSummaryContent(
+        uiState = uiState,
+        onPay = {
+            cartViewModel.startPayment { url ->
+                onPaymentRedirect(url)
+            }
+        },
+        onBack = onBack,
+    )
+}
+
+/** Solo dibuja: recibe el estado y avisa de las acciones. Se prueba sin Koin. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun OrderSummaryContent(
+    uiState: OrderUiState,
+    onPay: () -> Unit,
+    onBack: () -> Unit,
+) {
     val cartProductsTotal = uiState.cart.sumOf {
         val basePrice = it.product.price.toDoubleOrNull() ?: 0.0
         val crustPrice = if (it.cheeseFilledCrust) it.product.priceChosse.toDoubleOrNull() ?: 0.0 else 0.0
@@ -56,7 +85,7 @@ fun ScreenOrderSummary(
             TopAppBar(
                 title = { Text("Resumen de Pedido", style = textB20, color = tay_red_600) },
                 navigationIcon = {
-                    IconButton(onClick = onBack) {
+                    IconButton(onClick = onBack, modifier = Modifier.testTag(OrderSummaryTestTags.BACK)) {
                         Icon(imageVector = Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Atrás", tint = tay_red_600)
                     }
                 },
@@ -99,6 +128,7 @@ fun ScreenOrderSummary(
                         uiState.cart.forEach { item ->
                             Row(
                                 modifier = Modifier
+                                    .testTag(OrderSummaryTestTags.item(item.id))
                                     .fillMaxWidth()
                                     .padding(vertical = 8.dp),
                                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -193,7 +223,8 @@ fun ScreenOrderSummary(
                             Text(
                                 text = "$${String.format(java.util.Locale.US, "%.2f", cartTotal)}",
                                 style = textB20,
-                                color = tay_red_600
+                                color = tay_red_600,
+                                modifier = Modifier.testTag(OrderSummaryTestTags.TOTAL)
                             )
                         }
                     }
@@ -202,20 +233,18 @@ fun ScreenOrderSummary(
 
             Spacer(Modifier.height(16.dp))
 
-            UiTayButton(
-                uiTayText = "Pagar y Enviar Pedido",
-                uiTayClick = {
-                    cartViewModel.startPayment { url ->
-                        onPaymentRedirect(url)
-                    }
-                },
-                uiTayBtnModifier = UiTayButtonModel(
-                    uTBgColor = tay_red_600,
-                    uTStrokeColor = tay_red_600,
-                    uTBgSelectedColor = tay_red_600,
-                    uTStrokeSelectedColor = tay_red_600,
+            Box(Modifier.testTag(OrderSummaryTestTags.PAY_BUTTON)) {
+                UiTayButton(
+                    uiTayText = "Pagar y Enviar Pedido",
+                    uiTayClick = onPay,
+                    uiTayBtnModifier = UiTayButtonModel(
+                        uTBgColor = tay_red_600,
+                        uTStrokeColor = tay_red_600,
+                        uTBgSelectedColor = tay_red_600,
+                        uTStrokeSelectedColor = tay_red_600,
+                    )
                 )
-            )
+            }
         }
     }
 }

@@ -11,16 +11,16 @@ import kotlinx.coroutines.flow.asStateFlow
 class OrderHistoryViewModel(
     private val dataUseCase: DataUseCase,
     private val globalUiStateManager: GlobalUiStateManager
-) : BaseViewModel() {
+) : BaseViewModel(globalUiStateManager) {
 
     private val _orders = MutableStateFlow<List<ParentOrderModel>>(emptyList())
     val orders: StateFlow<List<ParentOrderModel>> = _orders.asStateFlow()
 
     fun getOrderHistory(){
-        execute(globalUiStateManager = globalUiStateManager) {
-            val user = io { dataUseCase.getUserLocal() }
+        execute {
+            val user = dataUseCase.getUserLocal()
             if (user != null) {
-                val response: List<ParentOrderModel> = io { dataUseCase.loadParentOrder(user.uid) }
+                val response: List<ParentOrderModel> = dataUseCase.loadParentOrder(user.uid)
                 _orders.value = response
             } else {
                 _orders.value = emptyList()

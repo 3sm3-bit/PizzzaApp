@@ -13,12 +13,12 @@ class OrdersViewModel(
     private val dataUseCase: DataUseCase,
     private val globalUiStateManager: GlobalUiStateManager,
     private val appDataOrder: AppDataOrder
-) : BaseViewModel() {
+) : BaseViewModel(globalUiStateManager) {
 
     fun loadProductsFromLocal() {
-        execute(loading = false, globalUiStateManager = globalUiStateManager) {
+        execute(loading = false) {
             try {
-                val homeData = io { dataUseCase.loadHomeDataFromLocal() }
+                val homeData = dataUseCase.loadHomeDataFromLocal()
                 appDataOrder.update { it.withHomeData(homeData) }
             } catch (e: Exception) {
                 e.printStackTrace()
@@ -32,10 +32,10 @@ class OrdersViewModel(
             return
         }
         
-        execute(loading = forceLoading, globalUiStateManager = globalUiStateManager) {
-            val user = io { dataUseCase.getUserLocal() }
+        execute(loading = forceLoading) {
+            val user = dataUseCase.getUserLocal()
             if (user != null) {
-                val response = io { dataUseCase.loadParentOrder(userId = user.uid) }
+                val response = dataUseCase.loadParentOrder(userId = user.uid)
                 updateStateWithOrders(response)
             } else {
                 updateStateWithOrders(emptyList())
@@ -44,8 +44,8 @@ class OrdersViewModel(
     }
 
     fun getOrderDetail(orderId: String) {
-        execute(loading = false, globalUiStateManager = globalUiStateManager) {
-            val updatedOrder = io { dataUseCase.getOrderById(orderId) }
+        execute(loading = false) {
+            val updatedOrder = dataUseCase.getOrderById(orderId)
             appDataOrder.update { it.copy(selectedOrder = updatedOrder) }
         }
     }

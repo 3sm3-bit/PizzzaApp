@@ -1,14 +1,15 @@
 package com.pizzza.pizzzaapp.core.ui.base
 
-import androidx.compose.ui.graphics.Color
-import com.valu.uitaycompose.utils.tay_red_600
-
+/**
+ * Estado global de la UI que pinta [BaseActivity]: loader y diálogo de error.
+ *
+ * Es inmutable (`val`) para que dos estados iguales sean iguales con `==`
+ * (necesario para comparar estados en los tests). Se actualiza con
+ * `copy(...)` dentro de `GlobalUiStateManager.updateUiState { }`.
+ */
 data class BaseUiState(
-    var popUpGenericValue: Boolean = false,
-    var popUpGeneric: Boolean = false,
-    var loading: Boolean = false,
-    var shimmer: Boolean = false,
-    var error: Boolean = false,
-    var statusBarColor: Color = tay_red_600,
-    var errorType: Throwable = Throwable()
+    val loading: Boolean = false,
+    val error: Boolean = false,
+    /** Excepción del último error; solo tiene valor cuando [error] es `true`. */
+    val errorType: Throwable? = null,
 )

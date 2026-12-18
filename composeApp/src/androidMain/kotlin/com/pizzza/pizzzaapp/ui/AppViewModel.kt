@@ -9,28 +9,26 @@ class AppViewModel(
     private val dataUseCase: DataUseCase,
     private val globalUiStateManager: GlobalUiStateManager,
     private val appDataOrder: AppDataOrder
-) : BaseViewModel() {
+) : BaseViewModel(globalUiStateManager) {
 
     fun syncProducts(onComplete: (Boolean) -> Unit = {}) {
-        execute(loading = false, globalUiStateManager = globalUiStateManager) {
-                io {
-                    val data  = dataUseCase.getProducts()
-                    val branch  = dataUseCase.getBranch()
-                    val defaultBranchId = when {
-                        branch.isEmpty() -> "1"
-                        else -> branch.first().identifier
-                    }
-                    appDataOrder.update { state ->
-                        state.copy(
-                            products = data,
-                            pizzaProducts = data.filter { product -> product.type == "1" },
-                            extraProducts = data.filter { product -> product.type == "2" || product.type == "3" },
-                            promotionsProducts = data.filter { product -> product.type == "4" },
-                            deliveryProducts = data.filter { product -> product.type == "5" },
-                            branches = branch,
-                            branchId = defaultBranchId
-                        )
-                    }
+        execute(loading = false) {
+                val data  = dataUseCase.getProducts()
+                val branch  = dataUseCase.getBranch()
+                val defaultBranchId = when {
+                    branch.isEmpty() -> "1"
+                    else -> branch.first().identifier
+                }
+                appDataOrder.update { state ->
+                    state.copy(
+                        products = data,
+                        pizzaProducts = data.filter { product -> product.type == "1" },
+                        extraProducts = data.filter { product -> product.type == "2" || product.type == "3" },
+                        promotionsProducts = data.filter { product -> product.type == "4" },
+                        deliveryProducts = data.filter { product -> product.type == "5" },
+                        branches = branch,
+                        branchId = defaultBranchId
+                    )
                 }
                 onComplete(true)
         }

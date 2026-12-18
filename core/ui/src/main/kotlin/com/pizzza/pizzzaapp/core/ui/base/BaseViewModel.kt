@@ -4,66 +4,42 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.pizzza.pizzzaapp.core.ui.singleton.GlobalUiStateManager
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 
-open class BaseViewModel : ViewModel() {
+/**
+ * ViewModel base: lanza trabajo en [viewModelScope] y refleja loading/errores
+ * en el [GlobalUiStateManager] que pinta [BaseActivity].
+ *
+ * No fija ningún dispatcher: las llamadas a `DataUseCase` son `suspend` y ya
+ * se ejecutan fuera del hilo principal (Ktor y Room). Así, en los tests basta
+ * con `Dispatchers.setMain(...)` (ver `MainDispatcherRule` en :core:testing).
+ */
+open class BaseViewModel(
+    private val globalUiStateManager: GlobalUiStateManager? = null,
+) : ViewModel() {
 
-    private val _uiStateBase = MutableStateFlow(BaseUiState())
-    val uiStateBase: StateFlow<BaseUiState> = _uiStateBase.asStateFlow()
-
-    fun updateUiState(update: (BaseUiState) -> BaseUiState) {
-        _uiStateBase.update(update)
-    }
-
-    fun execute(
+    /**
+     * @param loading muestra el loader global mientras corre [func].
+     * @param showInGlobalUi si es `false`, ni el loader ni el diálogo de error
+     *   se muestran (trabajo en segundo plano; el error solo se registra).
+     */
+    protected fun execute(
         loading: Boolean = true,
-        globalUiStateManager: GlobalUiStateManager? = null,
-        func: suspend BaseViewModel.() -> Unit,
+        showInGlobalUi: Boolean = true,
+        func: suspend () -> Unit,
     ) {
+        val global = globalUiStateManager?.takeIf { showInGlobalUi }
         viewModelScope.launch {
             try {
-                updateUiState { currentState ->
-                    currentState.copy(loading = loading, shimmer = true, error = false)
-                }
-                globalUiStateManager?.updateUiState { currentState ->
-                    currentState.copy(loading = loading, shimmer = true, error = false)
-                }
+                global?.updateUiState { it.copy(loading = loading, error = false) }
                 func()
             } catch (ex: Exception) {
-                if (ex is CancellationException) {
-                    throw ex
-                }
+                if (ex is CancellationException) throw ex
                 ex.printStackTrace()
-                updateUiState { currentState ->
-                    currentState.copy(
-                        error = true,
-                        errorType = ex
-                    )
-                }
-                globalUiStateManager?.updateUiState { currentState ->
-                    currentState.copy(
-                        error = true,
-                        errorType = ex
-                    )
-                }
+                global?.updateUiState { it.copy(error = true, errorType = ex) }
             } finally {
-                updateUiState { currentState ->
-                    currentState.copy(loading = false, shimmer = false)
-                }
-                globalUiStateManager?.updateUiState { currentState ->
-                    currentState.copy(loading = false, shimmer = false)
-                }
+                global?.updateUiState { it.copy(loading = false) }
             }
         }
-    }
-
-    protected suspend fun <T> io(block: suspend () -> T): T = withContext(Dispatchers.IO) {
-        block()
     }
 }

@@ -13,6 +13,10 @@ kotlin {
         }
     }
     sourceSets {
+        // Tests unitarios (JVM): MainDispatcherRule, fakes, JUnit, Turbine, MockK.
+        androidUnitTest.dependencies {
+            implementation(project(":core:testing"))
+        }
         androidMain.dependencies {
             implementation(project(":shared"))
             implementation(libs.androidx.activity.compose)

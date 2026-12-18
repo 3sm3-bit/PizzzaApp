@@ -13,23 +13,38 @@ import androidx.compose.material.icons.filled.ShoppingCart
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.pizzza.pizzzaapp.feature.cart.CartViewModel
 import com.pizzza.pizzzaapp.feature.cart.CartItemCard
 import com.pizzza.pizzzaapp.core.ui.singleton.LocalAppDataOrder
+import com.pizzza.pizzzaapp.core.ui.model.OrderItem
+import com.pizzza.pizzzaapp.core.ui.model.OrderUiState
 import com.pizzza.pizzzaapp.utils.LocationUtils
 import com.valu.uitaycompose.utils.*
 import org.koin.compose.viewmodel.koinViewModel
 
-@OptIn(ExperimentalMaterial3Api::class)
+/** Etiquetas para encontrar elementos de la pantalla en los tests de UI. */
+object CartTestTags {
+    const val EMPTY = "cart_empty"
+    const val OPEN_BADGE = "cart_open_badge"
+    fun mode(mode: String) = "cart_mode_${mode.lowercase()}"
+    fun branch(branchId: String) = "cart_branch_$branchId"
+    const val ADDRESS = "cart_address"
+    const val DISTANCE_WARNING = "cart_distance_warning"
+    fun item(itemId: String) = "cart_item_$itemId"
+    const val CONTINUE = "cart_continue"
+}
+
+/** Conecta [CartContent] con [CartViewModel]. Es la que usa la navegación. */
 @Composable
 fun ScreenCart(
     onNavigateToAddressSelection: () -> Unit,
@@ -38,6 +53,40 @@ fun ScreenCart(
     val cartViewModel: CartViewModel = koinViewModel()
     val uiState by LocalAppDataOrder.current.state.collectAsStateWithLifecycle()
 
+    LaunchedEffect(Unit) {
+        cartViewModel.loadUserAddress()
+    }
+
+    CartContent(
+        uiState = uiState,
+        onReceptionModeChange = { mode ->
+            cartViewModel.setReceptionMode(
+                mode = mode,
+                defaultDeliveryProduct = uiState.deliveryProducts.firstOrNull()
+            )
+        },
+        onSelectBranch = cartViewModel::selectBranch,
+        onRemoveItem = cartViewModel::removeCartItem,
+        onAddressClick = onNavigateToAddressSelection,
+        onContinue = {
+            cartViewModel.fetchAndCalculateDeliveryPrice {
+                onNavigateToSummary()
+            }
+        },
+    )
+}
+
+/** Solo dibuja: recibe el estado y avisa de las acciones. Se prueba sin Koin. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun CartContent(
+    uiState: OrderUiState,
+    onReceptionModeChange: (String) -> Unit,
+    onSelectBranch: (String) -> Unit,
+    onRemoveItem: (OrderItem) -> Unit,
+    onAddressClick: () -> Unit,
+    onContinue: () -> Unit,
+) {
     val selectedBranch = uiState.branches.find { it.identifier == uiState.branchId }
     val branchLat = selectedBranch?.latitude?.toDoubleOrNull()
     val branchLng = selectedBranch?.longitude?.toDoubleOrNull()
@@ -69,10 +118,6 @@ fun ScreenCart(
                 isOpen
     }
 
-    LaunchedEffect(Unit) {
-        cartViewModel.loadUserAddress()
-    }
-
     Box(
         modifier = Modifier.fillMaxSize(),
     ) {
@@ -80,7 +125,7 @@ fun ScreenCart(
             modifier = Modifier.fillMaxSize()
         ) {
             if (uiState.cart.isEmpty()) {
-                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                Box(modifier = Modifier.fillMaxSize().testTag(CartTestTags.EMPTY), contentAlignment = Alignment.Center) {
                     Column(
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.spacedBy(16.dp)
@@ -112,11 +157,12 @@ fun ScreenCart(
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Text("Selecciona modo de recojo", style = textB16, color = Color.Black)
-                                
+
                                 val isOpen = remember(selectedBranch?.identifier) {
                                     isBranchOpen(selectedBranch?.opensAt, selectedBranch?.closesAt)
                                 }
                                 Surface(
+                                    modifier = Modifier.testTag(CartTestTags.OPEN_BADGE),
                                     shape = RoundedCornerShape(8.dp),
                                     color = if (isOpen) tay_green_600.copy(alpha = 0.1f) else tay_red_600.copy(alpha = 0.1f)
                                 ) {
@@ -138,13 +184,8 @@ fun ScreenCart(
                                 modes.forEach { (value, label) ->
                                     val isSelected = uiState.receptionMode == value
                                     Surface(
-                                        onClick = { 
-                                            cartViewModel.setReceptionMode(
-                                                mode = value, 
-                                                defaultDeliveryProduct = uiState.deliveryProducts.firstOrNull()
-                                            ) 
-                                        },
-                                        modifier = Modifier.weight(1f).height(32.dp),
+                                        onClick = { onReceptionModeChange(value) },
+                                        modifier = Modifier.weight(1f).height(32.dp).testTag(CartTestTags.mode(value)),
                                         shape = RoundedCornerShape(12.dp),
                                         color = if (isSelected) tay_red_600 else Color.White,
                                         border = if (!isSelected) BorderStroke(1.dp, tay_red_600) else null
@@ -161,8 +202,8 @@ fun ScreenCart(
                                 Text("Cambiar dirección de entrega", style = textS16, color = Color.Black)
                                 Spacer(Modifier.height(4.dp))
                                 Surface(
-                                    onClick = onNavigateToAddressSelection,
-                                    modifier = Modifier.fillMaxWidth().height(48.dp),
+                                    onClick = onAddressClick,
+                                    modifier = Modifier.fillMaxWidth().height(48.dp).testTag(CartTestTags.ADDRESS),
                                     shape = RoundedCornerShape(12.dp),
                                     border = BorderStroke(1.dp, Color.Black),
                                     color = Color.White
@@ -202,8 +243,8 @@ fun ScreenCart(
                                         val branch = uiState.branches[index]
                                         val isBranchSelected = uiState.branchId == branch.identifier
                                         Surface(
-                                            onClick = { cartViewModel.selectBranch(branch.identifier) },
-                                            modifier = Modifier.widthIn(min = 100.dp).height(32.dp),
+                                            onClick = { onSelectBranch(branch.identifier) },
+                                            modifier = Modifier.widthIn(min = 100.dp).height(32.dp).testTag(CartTestTags.branch(branch.identifier)),
                                             shape = RoundedCornerShape(10.dp),
                                             color = if (isBranchSelected) tay_green_600 else Color.White,
                                             border = if (!isBranchSelected) BorderStroke(1.dp, tay_green_600) else null
@@ -226,19 +267,19 @@ fun ScreenCart(
                                     text = "⚠️ Aún no contamos con delivery para tu ubicación. Elige una ubicación más cercana.",
                                     style = textM12,
                                     color = tay_red_600,
-                                    modifier = Modifier.fillMaxWidth()
+                                    modifier = Modifier.fillMaxWidth().testTag(CartTestTags.DISTANCE_WARNING)
                                 )
                             }
                         }
                     }
 
                     items(uiState.cart) { item ->
-                        CartItemCard(
-                            item = item,
-                            onRemove = {
-                                cartViewModel.removeCartItem(item)
-                            },
-                        )
+                        Box(Modifier.testTag(CartTestTags.item(item.id))) {
+                            CartItemCard(
+                                item = item,
+                                onRemove = { onRemoveItem(item) },
+                            )
+                        }
                     }
                     
                     item { Spacer(Modifier.height(80.dp)) }
@@ -255,18 +296,15 @@ fun ScreenCart(
                     .padding(12.dp)
             ) {
                 Surface(
-                    onClick = { 
-                        if (isButtonEnabled) {
-                            cartViewModel.fetchAndCalculateDeliveryPrice {
-                                onNavigateToSummary()
-                            }
-                        }
+                    onClick = {
+                        if (isButtonEnabled) onContinue()
                     },
                     color = if (isButtonEnabled) tay_green_600 else Color.LightGray,
                     shape = RoundedCornerShape(16.dp),
                     modifier = Modifier
                         .size(60.dp)
-                        .shadow(8.dp, RoundedCornerShape(16.dp)),
+                        .shadow(8.dp, RoundedCornerShape(16.dp))
+                        .testTag(CartTestTags.CONTINUE),
                     enabled = isButtonEnabled
                 ) {
                     Box(contentAlignment = Alignment.Center) {

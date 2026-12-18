@@ -98,9 +98,12 @@ class DataNetwork(
             appSuccessUrl = "pizzitas://payment/success",
             appCancelUrl = "pizzitas://payment/cancel"
         )
-        val token = dataBase.getUserLocal()?.token
-        val response = apiService.createPaymentSession(request, token = token)
-        return response.url ?: ""
+        return apiCall({
+            val token = dataBase.getUserLocal()?.token
+            apiService.createPaymentSession(request, token = token)
+        }) { response ->
+            response.url ?: ""
+        }
     }
 
     override suspend fun getBranches(): List<BranchModel> = apiCall{
