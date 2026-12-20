@@ -8,7 +8,6 @@ import CoreNavigation
 struct iOSApp: App {
     @UIApplicationDelegateAdaptor(AppDelegate.self) var delegate
     @StateObject var managerApp = PizzaManagerAPP()
-    @Environment(\.scenePhase) private var scenePhase
 
     init(){
          IniTaySwitUI.initCMDefault(name: "CMDeviceHelper.cmSmallDevice")
@@ -20,9 +19,9 @@ struct iOSApp: App {
             UiTayPrivacyGuard{
                 AppContentView().environmentObject(managerApp).preferredColorScheme(.light)
             }
-        }
-        .onChange(of: scenePhase) { _, phase in
-            if phase == .active {
+            // didBecomeActive sí se dispara al abrir la app (onChange de scenePhase no
+            // se dispara con el valor inicial), y también al volver de background.
+            .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in
                 requestTrackingPermissionIfNeeded()
             }
         }
