@@ -289,7 +289,7 @@ public class CartManager: ObservableObject {
                         currentLatitude: "0",
                         currentLongitude: "0",
                         statePay: statePay,
-                        canal: "A1P9X2",
+                        canal: "I7K4M3",
                         idProductPoster: item.product.idProductPoster
                     )
                 }
