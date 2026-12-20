@@ -9,6 +9,8 @@
 		<key>NSAllowsLocalNetworking</key>
 		<true/>
 	</dict>
+	<key>NSUserTrackingUsageDescription</key>
+	<string>Tu permiso nos ayuda a ofrecerte promociones y una experiencia más relevante. Puedes cambiarlo cuando quieras en Ajustes.</string>
 	<key>UIAppFonts</key>
 	<array>
 		<string>aller_bold.ttf</string>
